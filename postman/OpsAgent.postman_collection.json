@@ -1,0 +1,245 @@
+{
+  "info": {
+    "name": "OpsAgent Harness",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run individual requests. Human approves or rejects only after reviewing arguments."
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:8000"
+    },
+    {
+      "key": "run_id",
+      "value": ""
+    },
+    {
+      "key": "run_token",
+      "value": ""
+    },
+    {
+      "key": "approval_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/health"
+      }
+    },
+    {
+      "name": "List tools",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{base_url}}/api/v1/tools"
+      }
+    },
+    {
+      "name": "Start read-only",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Report authentication health, do not create an incident.\",\n  \"scenario_id\": \"SC002\",\n  \"read_only\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Run created', () => pm.response.to.have.status(201));",
+              "const r=pm.response.json();",
+              "pm.collectionVariables.set('run_id',r.run_id);",
+              "pm.collectionVariables.set('run_token',r.run_token);",
+              "pm.collectionVariables.set('approval_id',r.approval ? r.approval.approval_id : '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Create deferred read-only run",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Report authentication health, do not create an incident.\",\n  \"scenario_id\": \"SC002\",\n  \"read_only\": true,\n  \"defer_execution\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Run created', () => pm.response.to.have.status(201));",
+              "const r=pm.response.json();",
+              "pm.collectionVariables.set('run_id',r.run_id);",
+              "pm.collectionVariables.set('run_token',r.run_token);",
+              "pm.collectionVariables.set('approval_id',r.approval ? r.approval.approval_id : '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Start conditional incident",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"objective\": \"Check Payment, consult the runbook and severity policy, and create an incident only if severity is high or critical.\",\n  \"scenario_id\": \"SC004\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Run created', () => pm.response.to.have.status(201));",
+              "const r=pm.response.json();",
+              "pm.collectionVariables.set('run_id',r.run_id);",
+              "pm.collectionVariables.set('run_token',r.run_token);",
+              "pm.collectionVariables.set('approval_id',r.approval ? r.approval.approval_id : '');"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Get run",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Run-Token",
+            "value": "{{run_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs/{{run_id}}"
+      }
+    },
+    {
+      "name": "Trace",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Run-Token",
+            "value": "{{run_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs/{{run_id}}/trace"
+      }
+    },
+    {
+      "name": "Approve (manual choice)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Run-Token",
+            "value": "{{run_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs/{{run_id}}/approvals/{{approval_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"approved\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Reject (alternative manual choice)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "X-Run-Token",
+            "value": "{{run_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs/{{run_id}}/approvals/{{approval_id}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"rejected\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "Resume deferred or abandoned run",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Run-Token",
+            "value": "{{run_token}}"
+          }
+        ],
+        "url": "{{base_url}}/api/v1/runs/{{run_id}}/resume"
+      }
+    }
+  ]
+}
