@@ -218,3 +218,5 @@ Copy-Item data/ops_agent.sqlite data/runtime.local.sqlite
 $env:DATABASE_PATH="data/runtime.local.sqlite"
 ```
 This keeps the seed reproducible and ignored runtime data out of Git. Run scripts/validate.py against the pristine seed.
+#   o p s - a g e n t - h a r n e s s  
+ 
